@@ -1,16 +1,16 @@
 import streamlit as st
 
 from services.upload_service import handle_file_upload
+from retrieval import generate_answer, retrieve_documents
 
 st.set_page_config(page_title="RAG AI", layout="wide")
 
-st.title("🚀 RAG Document Upload")
-
-st.write("Upload your files to build your knowledge base")
+st.title("🚀 RAG AI System")
 
 # =========================================================
-# 📤 Upload File
+# 📤 Upload Section
 # =========================================================
+st.header("📂 Upload Documents")
 
 uploaded_file = st.file_uploader(
     "Upload file",
@@ -30,13 +30,39 @@ if uploaded_file:
 
         st.success("✅ Upload & Ingestion Complete!")
 
-        # =========================================================
-        # 📊 Show Result
-        # =========================================================
-
         st.json(result)
 
         st.subheader("Preview")
 
         for text in result["preview"]:
             st.write("•", text)
+
+# =========================================================
+# 🔍 Query Section (NEW 🚀)
+# =========================================================
+st.header("💬 Ask Questions")
+
+query = st.text_input("Ask something from your documents")
+
+if st.button("Get Answer"):
+
+    if not query:
+        st.warning("Please enter a question")
+    else:
+        with st.spinner("Thinking..."):
+
+            # 🔹 Get Answer
+            answer = generate_answer(query)
+
+            # 🔹 Get Retrieved Docs (optional debug view)
+            docs = retrieve_documents(query)
+
+        st.subheader("🧠 Answer")
+        st.write(answer)
+
+        st.subheader("📄 Retrieved Context")
+
+        for i, doc in enumerate(docs):
+            st.write(f"**Chunk {i+1}:**")
+            st.write(doc.page_content[:500])
+            st.write("---")
