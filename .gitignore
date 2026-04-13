@@ -20,6 +20,7 @@ customrag/
 venv/
 env/
 
+#Test it
 
 # ==============================
 # 📂 FAISS Vector DB

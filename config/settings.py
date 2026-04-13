@@ -26,6 +26,9 @@ AZURE_OPENAI_API_VERSION = os.getenv("AZURE_OPENAI_API_VERSION", "2024-02-15-pre
 AZURE_EMBEDDING_DEPLOYMENT = os.getenv("AZURE_EMBEDDING_DEPLOYMENT")
 AZURE_CHAT_DEPLOYMENT = os.getenv("AZURE_CHAT_DEPLOYMENT")
 
+
+#New Changes to Azure
+
 # Validation
 if not AZURE_OPENAI_API_KEY:
     raise ValueError("❌ AZURE_OPENAI_API_KEY not found in .env")
