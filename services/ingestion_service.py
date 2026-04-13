@@ -5,7 +5,7 @@ from langchain_community.vectorstores import FAISS
 from langchain_openai import OpenAIEmbeddings
 
 from config.settings import (
-    OPENAI_API_KEY,
+    AZURE_OPENAI_API_KEY,
     VECTOR_DIR,
     CHUNK_SIZE,
     CHUNK_OVERLAP
@@ -20,17 +20,17 @@ def run_ingestion(documents, source_name: str):
     # =========================================================
     # 🔹 Prepare metadata (IMPROVED)
     # =========================================================
-    full_text = "\n".join(documents)
-    texts = [full_text]
+   # full_text = "\n".join(documents)
+   # texts = [full_text]
     
+    texts = documents
     metadatas = [
-        {
-            "source": source_name,
-            "chunk_id": i
-        }
-        for i in range(len(texts))
-    ]
-
+    {
+        "source": source_name,
+        "doc_id": i
+    }
+    for i in range(len(texts))
+]
     # =========================================================
     # 🔹 Chunking
     # =========================================================
@@ -44,7 +44,7 @@ def run_ingestion(documents, source_name: str):
     # =========================================================
     # 🔹 Embeddings
     # =========================================================
-    embeddings = OpenAIEmbeddings(api_key=OPENAI_API_KEY)
+    embeddings = OpenAIEmbeddings(api_key=AZURE_OPENAI_API_KEY)
 
 # =========================================================
 # 🔹 Load or Create Vector Store (FIXED)

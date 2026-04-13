@@ -8,10 +8,36 @@ load_dotenv()
 # 🔐 API CONFIG
 # =========================================================
 
-OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
+import os
+from dotenv import load_dotenv
 
-if not OPENAI_API_KEY:
-    raise ValueError("❌ OPENAI_API_KEY not found in .env")
+# 🔄 Load environment variables
+load_dotenv()
+
+# =========================================================
+# 🔐 AZURE OPENAI CONFIG (FIXED)
+# =========================================================
+
+AZURE_OPENAI_API_KEY = os.getenv("AZURE_OPENAI_API_KEY")
+AZURE_OPENAI_ENDPOINT = os.getenv("AZURE_OPENAI_ENDPOINT")
+AZURE_OPENAI_API_VERSION = os.getenv("AZURE_OPENAI_API_VERSION", "2024-02-15-preview")
+
+# ⚠️ These MUST be deployment names (not model names)
+AZURE_EMBEDDING_DEPLOYMENT = os.getenv("AZURE_EMBEDDING_DEPLOYMENT")
+AZURE_CHAT_DEPLOYMENT = os.getenv("AZURE_CHAT_DEPLOYMENT")
+
+# Validation
+if not AZURE_OPENAI_API_KEY:
+    raise ValueError("❌ AZURE_OPENAI_API_KEY not found in .env")
+
+if not AZURE_OPENAI_ENDPOINT:
+    raise ValueError("❌ AZURE_OPENAI_ENDPOINT not found in .env")
+
+if not AZURE_EMBEDDING_DEPLOYMENT:
+    raise ValueError("❌ AZURE_EMBEDDING_DEPLOYMENT not set")
+
+if not AZURE_CHAT_DEPLOYMENT:
+    raise ValueError("❌ AZURE_CHAT_DEPLOYMENT not set")
 
 
 # =========================================================
@@ -48,8 +74,6 @@ TEMPERATURE = float(os.getenv("TEMPERATURE", 0.7))
 # 🧠 MODEL CONFIG
 # =========================================================
 
-EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "text-embedding-3-small")
-LLM_MODEL = os.getenv("LLM_MODEL", "gpt-4o-mini")
 
 
 # =========================================================
@@ -67,7 +91,7 @@ DIMENSION = int(os.getenv("DIMENSION", 1536))  # for OpenAI embeddings
 # =========================================================
 
 if __name__ == "__main__":
-    print("🔐 API KEY Loaded:", bool(OPENAI_API_KEY))
+    print("🔐 API KEY Loaded:", bool(AZURE_OPENAI_API_KEY))
     print("📂 Upload Dir:", UPLOAD_DIR)
     print("📦 Vector Dir:", VECTOR_DIR)
     print("⚙️ Chunk Size:", CHUNK_SIZE)

@@ -14,8 +14,12 @@ __pycache__/
 # ==============================
 # 📦 Virtual Environment
 # ==============================
+
+customrag/
+.venv/
 venv/
 env/
+
 
 # ==============================
 # 📂 FAISS Vector DB

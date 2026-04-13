@@ -1,16 +1,30 @@
 import os
 
 from langchain_community.vectorstores import FAISS
-from langchain_openai import OpenAIEmbeddings, ChatOpenAI
+from langchain_openai import AzureOpenAIEmbeddings, AzureChatOpenAI
 
-from config.settings import OPENAI_API_KEY, VECTOR_DIR
+from config.settings import (
+    AZURE_OPENAI_API_KEY,
+    AZURE_OPENAI_ENDPOINT,
+    AZURE_OPENAI_API_VERSION,
+    AZURE_EMBEDDING_DEPLOYMENT,
+    AZURE_CHAT_DEPLOYMENT,
+    VECTOR_DIR,
+    TOP_K,
+    TEMPERATURE
+)
 
 
 # =========================================================
 # 🔹 Load Vector Store
 # =========================================================
 def load_vector_store():
-    embeddings = OpenAIEmbeddings(api_key=OPENAI_API_KEY)
+    embeddings = AzureOpenAIEmbeddings(
+        api_key=AZURE_OPENAI_API_KEY,
+        azure_endpoint=AZURE_OPENAI_ENDPOINT,
+        api_version=AZURE_OPENAI_API_VERSION,
+        deployment=AZURE_EMBEDDING_DEPLOYMENT
+    )
 
     vector_store = FAISS.load_local(
         VECTOR_DIR,
@@ -24,13 +38,20 @@ def load_vector_store():
 # =========================================================
 # 🔹 Retrieve Documents
 # =========================================================
-def retrieve_documents(query: str, top_k: int = 5):
+def retrieve_documents(query: str, top_k: int = TOP_K):
     vector_store = load_vector_store()
 
-    results = vector_store.similarity_search(
-        query,
-        k=top_k
+    retriever = vector_store.as_retriever(
+        search_type="similarity_score_threshold",
+        search_kwargs={
+            "k": top_k,
+            "score_threshold": 0.5
+        }
     )
+
+    results = retriever.invoke(query)
+
+    print(f"\n📊 Retrieved {len(results)} documents\n")
 
     return results
 
@@ -39,34 +60,48 @@ def retrieve_documents(query: str, top_k: int = 5):
 # 🔹 Generate Answer (RAG)
 # =========================================================
 def generate_answer(query: str):
+
     docs = retrieve_documents(query)
 
+    if not docs:
+        return "I don't know based on the provided data"
+
+    print("\n🔍 Retrieved Docs:\n")
+    for i, doc in enumerate(docs):
+        print(f"\n--- Doc {i} ---")
+        print(doc.page_content[:300])
+
+    # Combine context
     context = "\n\n".join([doc.page_content for doc in docs])
 
+    # Prompt
     prompt = f"""
-    Answer the question based only on the context below.
+You are a strict assistant.
 
-    Context:
-    {context}
+Rules:
+- Answer ONLY using the given context
+- If the answer is not in the context, say:
+  "I don't know based on the provided data"
+- Do NOT guess or assume
 
-    Question:
-    {query}
-    """
+Context:
+{context}
 
-    llm = ChatOpenAI(api_key=OPENAI_API_KEY)
+Question:
+{query}
+
+Answer:
+"""
+
+    # ✅ Azure Chat Model
+    llm = AzureChatOpenAI(
+        api_key=AZURE_OPENAI_API_KEY,
+        azure_endpoint=AZURE_OPENAI_ENDPOINT,
+        api_version=AZURE_OPENAI_API_VERSION,
+        deployment_name=AZURE_CHAT_DEPLOYMENT,
+        temperature=TEMPERATURE
+    )
 
     response = llm.invoke(prompt)
 
     return response.content
-
-
-# =========================================================
-# 🔹 Test (optional)
-# =========================================================
-if __name__ == "__main__":
-    query = "What is AI Chatbot System?"
-
-    answer = generate_answer(query)
-
-    print("\n🧠 Answer:\n")
-    print(answer)
